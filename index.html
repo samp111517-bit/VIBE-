@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIBE — Інтернет-магазин одягу та капців</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #111111;
+            --gray-light: #f8f5fa;
+            --gray-text: #666666;
+            --gradient-start: #ff416c;
+            --gradient-end: #845ec2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+
+        /* Шапка сайту */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            border-bottom: 1px solid #eaeaea;
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cart-btn {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .cart-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Бокове меню (Три полоски) */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: #fff;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: 0.3s;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-menu.open {
+            left: 0;
+        }
+
+        .side-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-links li a {
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: block;
+            padding: 10px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .nav-links li a:hover, .nav-links li a.active-nav {
+            background: var(--gray-light);
+            color: var(--gradient-end);
+        }
+
+        /* Головний банер */
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 65, 108, 0.1), rgba(132, 94, 194, 0.1));
+            padding: 60px 5%;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: var(--gray-text);
+            max-width: 500px;
+            margin: 0 auto;
+            font-size: 16px;
+        }
+
+        /* Вкладки/Фільтри категорій */
+        .filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 0 5%;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        /* Контейнер сторінок (Магазин, Замовлення, Список) */
+        .page-section {
+            display: none;
+            padding: 0 5% 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-section.active-page {
+            display: block;
+        }
+
+        /* Сітка товарів */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            background-color: var(--gray-light);
+        }
+
+        .product-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-category {
+            font-size: 11px;
+            color: var(--gray-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .product-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .size-selector {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            background: #f1f1f1;
+            border: none;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .size-btn.selected {
+            background: var(--gradient-end);
+            color: #fff;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            margin-top: auto;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 10px;
+            background: var(--gray-light);
+            color: var(--text-color);
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .add-to-cart:hover {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: #fff;
+        }
+
+        /* Кошик (Виїжджає збоку) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: flex-end;
+            z-index: 1100;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .cart-drawer {
+            background: #fff;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 40vh;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f4f4f4;
+            font-size: 14px;
+        }
+
+        .remove-item {
+            color: #ff4444;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .checkout-form {
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkout-form input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Список товарів та Замовлення (таблиці/списки) */
+        .list-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .list-table th, .list-table td {
+            border: 1px solid #eaeaea;
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .list-table th {
+            background: var(--gray-light);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 5%;
+            background: var(--gray-light);
+            color: var(--gray-text);
+            font-size: 13px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <div class="logo">VIBE</div>
+        </div>
+        <button class="cart-btn" onclick="toggleCart()">Кошик (<span id="cart-count">0</span>)</button>
+    </header>
+
+    <!-- Бокове меню -->
+    <div class="side-menu" id="sideMenu">
+        <div class="side-menu-header">
+            <h3>Меню VIBE</h3>
+            <button class="close-menu" onclick="toggleMenu()">&times;</button>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="switchPage('shop', this)" class="active-nav">Магазин</a></li>
+            <li><a href="#" onclick="switchPage('orders', this)">Мої закази</a></li>
+            <li><a href="#" onclick="switchPage('inventory', this)">Список товарів</a></li>
+        </ul>
+    </div>
+
+    <!-- 1. СТОРІНКА: МАГАЗИН -->
+    <div id="page-shop" class="page-section active-page">
+        <section class="hero">
+            <h1>Твій ідеальний стиль</h1>
+            <p>Одяг та капці на будь-який настрій. Обирай свій вайб.</p>
+        </section>
+
+        <!-- Фільтри -->
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterProducts('all', this)">Усі товари</button>
+            <button class="filter-btn" onclick="filterProducts('Кофти', this)">Кофти</button>
+            <button class="filter-btn" onclick="filterProducts('Штани', this)">Штани</button>
+            <button class="filter-btn" onclick="filterProducts('Носки', this)">Носки</button>
+            <button class="filter-btn" onclick="filterProducts('Рукавички', this)">Рукавички</button>
+            <button class="filter-btn" onclick="filterProducts('Футболки', this)">Футболки</button>
+            <button class="filter-btn" onclick="filterProducts('Шльопанці', this)">Шльопанці</button>
+            <button class="filter-btn" onclick="filterProducts('Кросівки', this)">Кросівки</button>
+            <button class="filter-btn" onclick="filterProducts('Зимові капці', this)">Зимові капці</button>
+            <button class="filter-btn" onclick="filterProducts('Кімнатні капчики', this)">Кімнатні капчики</button>
+        </div>
+
+        <main class="products-grid" id="products-container"></main>
+    </div>
+
+    <!-- 2. СТОРІНКА: МОЇ ЗАКАЗИ -->
+    <div id="page-orders" class="page-section">
+        <h2 style="margin-bottom: 20px;">Мої закази</h2>
+        <div id="orders-container">
+            <p style="color: var(--gray-text);">У вас поки немає оформлених замовлень.</p>
+        </div>
+    </div>
+
+    <!-- 3. СТОРІНКА: СПИСОК ТОВАРІВ -->
+    <div id="page-inventory" class="page-section">
+        <h2 style="margin-bottom: 20px;">Повний прайс-лист товарів</h2>
+        <div style="overflow-x: auto;">
+            <table class="list-table">
+                <thead>
+                    <tr>
+                        <th>Назва товару</th>
+                        <th>Категорія</th>
+                        <th>Ціна</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Кошик (Виїжджає збоку) -->
+    <div class="modal-overlay" id="cart-modal">
+        <div class="cart-drawer">
+            <div class="cart-header">
+                <h2>Твій кошик</h2>
+                <button class="close-cart" onclick="toggleCart()">&times;</button>
+            </div>
+            <div class="cart-items" id="cart-items-container">
+                <p style="color: #888;">Кошик порожній</p>
+            </div>
+            <div class="checkout-form">
+                <div class="total-row">
+                    <span>Разом:</span>
+                    <span id="cart-total">0 грн</span>
+                </div>
+                <input type="text" id="cust-name" placeholder="Ваше ім'я та прізвище" required>
+                <input type="tel" id="cust-phone" placeholder="Номер телефону" required>
+                <input type="text" id="cust-city" placeholder="Місто / Відділення Нової Пошти" required>
+                <button class="checkout-btn" onclick="checkout()">Оформити замовлення</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 VIBE Store. Всі права захищено.</p>
+    </footer>
+
+    <script>
+        // База товарів
+        const products = [
+            { id: 1, name: "Оверсайз худі VIBE", category: "Кофти", price: 1450, sizes: ["S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80" },
+            { id: 2, name: "Зручні спортивні штани", category: "Штани", price: 1100, sizes: ["S", "M", "L"], image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=600&q=80" },
+            { id: 3, name: "Шкарпетки високі базові", category: "Носки", price: 150, sizes: ["Універсальний"], image: "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=600&q=80" },
+            { id: 4, name: "Теплі зимові рукавички", category: "Рукавички", price: 350, sizes: ["M", "L"], image: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80" },
+            { id: 5, name: "Базова футболка Cotton", category: "Футболки", price: 650, sizes: ["S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80" },
+            { id: 6, name: "Пляжні шльопанці Light", category: "Шльопанці", price: 450, sizes: ["38", "39", "40", "41", "42", "43"], image: "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&w=600&q=80" },
+            { id: 7, name: "Стильні кросівки Urban", category: "Кросівки", price: 1900, sizes: ["39", "40", "41", "42", "43", "44"], image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80" },
+            { id: 8, name: "Зимові пухнасті капці", category: "Зимові капці", price: 790, sizes: ["37-38", "39-40", "41-42"], image: "https://images.unsplash.com/photo-1575537302964-96cd47c06b1b?auto=format&fit=crop&w=600&q=80" },
+            { id: 9, name: "М'які кімнатні капчики", category: "Кімнатні капчики", price: 490, sizes: ["36-37", "38-39", "40-41"], image: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        let cart = [];
+        let orders = [];
+        // Зберігаємо обрані розміри для товарів: { productId: selectedSize }
+        let selectedSizes = {};
+
+        // Запуск при завантаженні
+        renderProducts();
+        renderInventory();
+
+        // Перемикача сторінок (Магазин, Закази, Список)
+        function switchPage(pageId, linkElement) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active-page'));
+            document.getElementById('page-' + pageId).classList.add('active-page');
+
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active-nav'));
+            if(linkElement) linkElement.classList.add('active-nav');
+
+            toggleMenu();
+        }
+
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('open');
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-modal').classList.toggle('open');
+        }
+
+        // Рендер каталогу товарів
+        function renderProducts(category = 'all') {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+
+            const filtered = category === 'all' 
+                ? products 
+                : products.filter(item => item.category === category);
+
+            filtered.forEach(product => {
+                if(!selectedSizes[product.id]) {
+                    selectedSizes[product.id] = product.sizes[0];
+                }
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                let sizesHTML = product.sizes.map(size => `
+                    <button class="size-btn ${selectedSizes[product.id] === size ? 'selected' : ''}" 
+                            onclick="selectSize(${product.id}, '${size}')">${size}</button>
+                `).join('');
+
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-img">
+                    <div class="product-info">
+                        <span class="product-category">${product.category}</span>
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="size-selector">${sizesHTML}</div>
+                        <div class="product-price">${product.price} грн</div>
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">Додати в кошик</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectSize(productId, size) {
+            selectedSizes[productId] = size;
+            const activeCategory = document.querySelector('.filter-btn.active').innerText;
+            // Перерендер з урахуванням активного фільтра
+            const btn = document.querySelector('.filter-btn.active');
+            renderProducts(btn.innerText === 'Усі товари' ? 'all' : btn.innerText);
+        }
+
+        function filterProducts(category, btnElement) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderProducts(category);
+        }
+
+        // Додавання в кошик
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const size = selectedSizes[productId];
+            cart.push({ ...product, chosenSize: size });
+            updateCartUI();
+            alert(`Товар додано в кошик (Розмір: ${size})!`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const itemsContainer = document.getElementById('cart-items-container');
+            const totalElement = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="color: #888;">Кошик порожній</p>';
+                totalElement.innerText = '0 грн';
+                return;
+            }
+
+            itemsContainer.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                const itemEl = document.createElement('div');
+                itemEl.className = 'cart-item';
+                itemEl.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600;">${item.name}</div>
+                        <div style="color: #666; font-size: 12px;">Розмір: ${item.chosenSize} | ${item.price} грн</div>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${index})">Видалити</button>
+                `;
+                itemsContainer.appendChild(itemEl);
+            });
+
+            totalElement.innerText = total + ' грн';
+        }
+
+        // Оформлення замовлення
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Кошик порожній!');
+                return;
+            }
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const city = document.getElementById('cust-city').value.trim();
+
+            if(!name || !phone || !city) {
+                alert('Будь ласка, заповніть усі поля для доставки!');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const newOrder = {
+                id: Date.now().toString().slice(-6),
+                date: new Date().toLocaleDateString(),
+                name, phone, city,
+                items: [...cart],
+                total
+            };
+
+            orders.push(newOrder);
+            renderOrders();
+
+            alert('Замовлення успішно оформлено! Менеджер зв’яжеться з вами.');
+            cart = [];
+            updateCartUI();
+            toggleCart();
+            switchPage('orders', document.querySelectorAll('.nav-links a')[1]);
+        }
+
+        // Рендер замовлень у вкладці "Мої закази"
+        function renderOrders() {
+            const container = document.getElementById('orders-container');
+            if(orders.length === 0) {
+                container.innerHTML = '<p style="color: var(--gray-text);">У вас поки немає оформлених замовлень.</p>';
+                return;
+            }
+
+            container.innerHTML = orders.map(ord => `
+                <div style="border: 1px solid #eaeaea; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fff;">
+                    <div style="font-weight: 700; margin-bottom: 5px;">Замовлення #${ord.id} від ${ord.date}</div>
+                    <div style="font-size: 14px; color: #555; margin-bottom: 10px;">Клієнт: ${ord.name} | Тел: ${ord.phone} | ${ord.city}</div>
+                    <ul style="padding-left: 20px; font-size: 14px; margin-bottom: 10px;">
+                        ${ord.items.map(i => `<li>${i.name} (Розмір: ${i.chosenSize}) — ${i.price} грн</li>`).join('')}
+                    </ul>
+                    <div style="font-weight: 700; color: var(--gradient-end);">Сума: ${ord.total} грн</div>
+                </div>
+            `).join('');
+        }
+
+        // Рендер прайс-листу у вкладці "Список товарів"
+        function renderInventory() {
+            const tbody = document.getElementById('inventory-table-body');
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td><b>${p.name}</b></td>
+                    <td>${p.category}</td>
+                    <td><b>${p.price} грн</b></td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
